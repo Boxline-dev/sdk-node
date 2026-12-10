@@ -1132,7 +1132,14 @@ export interface SearchResponse {
 }
 
 export interface CrawlParams {
-  url: string;
+  /** The start page. At least one of `url` and `urls` is required. */
+  url?: string;
+  /** More start pages (1–100): with `url`, the union; all are depth-0 roots sharing `maxPages`. */
+  urls?: string[];
+  /** `"solve"`: try to solve a CAPTCHA on each page (the plan's solves allowance). */
+  captcha?: "solve";
+  /** Take a PNG of each page; see `CrawlPage.screenshotUrl`. */
+  screenshot?: boolean;
   /** Sticky by default: one IP per crawl. */
   proxy?: ProxyOption;
   browser?: boolean | BrowserOptions;
@@ -1161,8 +1168,17 @@ export interface CrawlPage {
   title: string | null;
   depth: number;
   content: string | null;
+  metadata: PageMetadata | null;
+  social: { openGraph: Record<string, string>; twitter: Record<string, string> } | null;
+  /** The page's PNG (needs the API key), or null. */
+  screenshotUrl: string | null;
   captcha: CaptchaKind | null;
   error: string | null;
+}
+
+export interface PageMetadata {
+  description: string | null;
+  meta: Record<string, string>;
 }
 
 export interface CrawlJob {
@@ -1839,6 +1855,7 @@ export type WebhookEventType =
   | "captcha.waiting"
   | "captcha.solved"
   | "captcha.failed"
+  | "crawl.page"
   | "crawl.finished"
   | "task_run.started"
   | "task_run.finished"
@@ -2085,6 +2102,10 @@ export interface WebhookCaptchaOutcomeData {
   reason?: string;
 }
 
+export interface WebhookCrawlPageData extends CrawlPage {
+  crawlId: string;
+}
+
 export interface WebhookCrawlFinishedData {
   id: string;
   status: "completed" | "failed" | "canceled";
@@ -2222,6 +2243,7 @@ export interface WebhookEventDataMap {
   "captcha.waiting": WebhookCaptchaWaitingData;
   "captcha.solved": WebhookCaptchaOutcomeData;
   "captcha.failed": WebhookCaptchaOutcomeData & { reason: string };
+  "crawl.page": WebhookCrawlPageData;
   "crawl.finished": WebhookCrawlFinishedData;
   "task_run.started": WebhookTaskRunStartedData;
   "task_run.finished": WebhookTaskRunFinishedData;
