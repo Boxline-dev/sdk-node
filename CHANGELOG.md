@@ -2,7 +2,7 @@
 
 All notable changes to `@boxline/sdk`. The SDK follows [semantic versioning](https://semver.org).
 
-## 3.4.0 (unreleased)
+## 3.4.0 (2026-12-11)
 
 Crawls take several start pages, return structured pages and can solve CAPTCHAs and take screenshots. Additions only; nothing breaks.
 
