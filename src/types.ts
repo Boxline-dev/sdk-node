@@ -97,6 +97,8 @@ export interface Plan {
   retentionDays: number;
   /** The most pages one crawl may ask for (Free 200, Hobby and Startup 1000); null = no plan limit (Scale), 100,000 per crawl at most. */
   maxCrawlPages?: number | null;
+  /** Crawls one organization may have running at once (Free 2, Hobby 5, Startup 10, Scale 25); null = no limit. A crawl beyond it answers 429 `too_many_crawls`. */
+  maxRunningCrawls?: number | null;
   /** Tasks a project may have; null = no plan limit (1,000 per project at most). */
   tasks?: number | null;
   /** Tasks with a schedule switched on; 0 = no schedules, null = no limit. */
