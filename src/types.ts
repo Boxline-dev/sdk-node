@@ -95,8 +95,8 @@ export interface Plan {
   webhookEndpoints: number | null;
   /** Days an ended session's recording, logs and agent-run steps are kept (then deleted; the session stays). */
   retentionDays: number;
-  /** The most pages one crawl may ask for (Free 200, paid plans 1000). */
-  maxCrawlPages?: number;
+  /** The most pages one crawl may ask for (Free 200, Hobby and Startup 1000); null = no plan limit (Scale), 100,000 per crawl at most. */
+  maxCrawlPages?: number | null;
   /** Tasks a project may have; null = no plan limit (1,000 per project at most). */
   tasks?: number | null;
   /** Tasks with a schedule switched on; 0 = no schedules, null = no limit. */
@@ -1143,7 +1143,7 @@ export interface CrawlParams {
   /** Sticky by default: one IP per crawl. */
   proxy?: ProxyOption;
   browser?: boolean | BrowserOptions;
-  /** Default 20, up to the plan's `maxCrawlPages` (Free 200, paid plans 1000); 402 `plan_limit` beyond. */
+  /** Default 20, up to the plan's `maxCrawlPages` (Free 200, Hobby and Startup 1000, Scale no plan limit); 402 `plan_limit` beyond; 100,000 at most. */
   maxPages?: number;
   /** 0–10, default 3. */
   maxDepth?: number;
