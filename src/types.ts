@@ -1160,6 +1160,8 @@ export interface CrawlParams {
   timeoutMs?: number;
   /** Refuse requests to ad and tracker sites on every page of the crawl. */
   blockAds?: boolean;
+  /** `"auto"` (default): load pages without JavaScript and render in a full browser only those that need it; `"browser"`: always a full browser. */
+  render?: "auto" | "browser";
 }
 
 export interface CrawlPage {
@@ -1175,6 +1177,8 @@ export interface CrawlPage {
   /** The page's PNG (needs the API key), or null. */
   screenshotUrl: string | null;
   captcha: CaptchaKind | null;
+  /** How the page was loaded: `"static"` (no JavaScript) or `"browser"`; null when it failed. */
+  render: "static" | "browser" | null;
   error: string | null;
 }
 
