@@ -148,7 +148,7 @@ export interface ModelKey {
   lastUsedAt: string | null;
   /** The platform can make calls for this provider for this project (a server key exists and the plan includes it). */
   platformAvailable: boolean;
-  /** anthropic: Claude prompt caching for agent runs on the project's own key ("off" by default); null for the others. */
+  /** anthropic and openrouter (its `anthropic/…` models): Claude prompt caching for agent runs on the project's own key ("off" by default); null for the others. */
   promptCaching?: PromptCaching | null;
 }
 /** Claude prompt caching on the project's own key: off, or on with the cache's lifetime (5 minutes or 1 hour). */
@@ -159,8 +159,9 @@ export interface ModelKeyParams {
   /** "project" needs a saved key; "platform" needs a plan with `platformModels` (402 otherwise). */
   use?: ModelKeySource;
   /**
-   * anthropic only: agent runs on the project's own key send `cache_control: {type: "ephemeral"}` (and `ttl: "1h"` for
-   * "1h"), so each call of a run reads the conversation so far from Anthropic's cache. Runs on Boxline's key never cache.
+   * anthropic and openrouter only: agent runs on the project's own key send `cache_control: {type: "ephemeral"}` (and
+   * `ttl: "1h"` for "1h"), so each call of a run reads the conversation so far from the cache. OpenRouter: its Claude
+   * models (`anthropic/…`) only. Runs on Boxline's key never cache.
    */
   promptCaching?: PromptCaching;
 }
@@ -1311,8 +1312,9 @@ export interface AgentRunParams {
    */
   modelKey?: string;
   /**
-   * Claude prompt caching for this run, with your own Anthropic key only (`modelKey`, or the project's own key, where it
-   * overrides the key's setting). Default: the project key's setting; with `modelKey`, "off".
+   * Claude prompt caching for this run, with your own key only: provider "anthropic", or "openrouter" with an
+   * `anthropic/…` model (`modelKey`, or the project's own key, where it overrides the key's setting). Default: the
+   * project key's setting; with `modelKey`, "off".
    */
   promptCaching?: PromptCaching;
   /**
@@ -1522,7 +1524,7 @@ export interface AgentRun<T = string> {
   model: string;
   /** Whose key paid for the run's model calls: "project" (the project's own key) or "run" (`modelKey`): no model charge from Boxline. */
   keySource: CallKeySource;
-  /** Claude prompt caching the run used ("5m" or "1h": an own Anthropic key with prompt caching on, as set when it started), or null. */
+  /** Claude prompt caching the run used ("5m" or "1h": an own Anthropic or OpenRouter key with prompt caching on, as set when it started), or null. */
   promptCache?: "5m" | "1h" | null;
   mode: AgentMode;
   /** Its limits: steps (null: none), model cost in USD (null: none), tool errors in a row. */
