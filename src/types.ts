@@ -72,7 +72,7 @@ export type PlanFeature =
   | "extensions"
   | "webSearch"
   | "loginDetails"
-  /** Model calls on Boxline's keys; without it (Free) a project runs models on its own keys only. */
+  /** Model calls on Boxline's keys; without it (Free) a project runs models on its own keys only (a saved key, or `modelKey`; 402 `feature_not_in_plan` without one). */
   | "platformModels";
 
 /** A plan's limits (null = no limit) and features. */
@@ -99,6 +99,16 @@ export interface Plan {
   maxCrawlPages?: number | null;
   /** Crawls one organization may have running at once (Free 2, Hobby 5, Startup 10, Scale 25); null = no limit. A crawl beyond it answers 429 `too_many_crawls`. */
   maxRunningCrawls?: number | null;
+  /** Crawl pages the organization may use per calendar month (UTC), all crawls together; null or absent = no limit. Beyond it (and the starter pages): 402 `plan_limit`. */
+  crawlPagesPerMonth?: number | null;
+  /** Managed proxy data and CAPTCHA solves within the monthly caps are included, not charged to credit. */
+  proxyCaptchaIncluded?: boolean;
+  /** One-time starter credit (USD of usage) a lifetime-deal license gives once; used after the month's included credit, never expires. */
+  starterUsd?: number;
+  /** One-time crawl pages a lifetime-deal license gives once; used after `crawlPagesPerMonth`, never expire. */
+  starterCrawlPages?: number;
+  /** Sessions are refused (402 `out_of_credit`) and stopped when the credit is used up: no overage. */
+  creditEnforced?: boolean;
   /** Tasks a project may have; null = no plan limit (1,000 per project at most). */
   tasks?: number | null;
   /** Tasks with a schedule switched on; 0 = no schedules, null = no limit. */
