@@ -397,7 +397,7 @@ export class ShellDisabledError extends BoxlineError {
 }
 /**
  * 400 `not_updatable`: `sessions.update` named a field that is fixed when the session is created (`browser` on or off,
- * `shell`, `viewport`, `profile`, `recordSession`, `setup`, `extensions`, `env`, `credentials`); the message names it.
+ * `shell`, `viewport`, `profile`, `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env`, `credentials`); the message names it.
  */
 export class NotUpdatableError extends BoxlineError {
   override name = "NotUpdatableError";

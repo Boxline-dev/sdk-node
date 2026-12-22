@@ -203,6 +203,14 @@ export class Session {
   recordingFrame(index: number, options?: RequestOptions): Promise<Uint8Array> {
     return this.client.sessions.recordingFrame(this.id, index, options);
   }
+  /** The page's HTML after an action (created with `recordDom: true`; `n` is `data.dom` of the action event). */
+  recordingDom(n: number, options?: RequestOptions): Promise<string> {
+    return this.client.sessions.recordingDom(this.id, n, options);
+  }
+  /** The session's MP4 video (created with `recordVideo: true`; after it stopped). */
+  recordingVideo(options?: RequestOptions): Promise<Uint8Array> {
+    return this.client.sessions.recordingVideo(this.id, options);
+  }
 
   // ----- browser
 

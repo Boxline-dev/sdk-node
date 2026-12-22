@@ -280,6 +280,12 @@ export class Boxline {
     return (await send(this.cfg, method, path, { ...options, body, as: "bytes" })).data as Uint8Array;
   }
 
+  /** @internal Like `bytes`, with the HTTP status (a 202 has no file yet). */
+  async bytesWithStatus(method: string, path: string, options: RequestOptions = {}): Promise<{ status: number; data: Uint8Array }> {
+    const r = await send(this.cfg, method, path, { ...options, as: "bytes" });
+    return { status: r.response.status, data: r.data as Uint8Array };
+  }
+
   /** @internal A list whose pages follow `next`; `map` turns each raw item into what the list yields. */
   list<T, E extends object = object>(path: string, query: Query, map: (raw: any) => T, options?: RequestOptions): PagePromise<T, Page<T> & E> {
     const load = async (after?: string): Promise<Page<T> & E> => {
@@ -415,7 +421,7 @@ export class Sessions {
    * length in seconds from its last start), `idleTimeout`, `userMetadata`, `proxy`, `captcha`, `browser` settings,
    * `blockAds` and `cookieBanners`, plus `rotateProxy: true` (a new proxy IP now) and `rotateUrls: true` (new signed URLs;
    * every earlier one stops working). The fields fixed at create (`browser` or `shell` on or off, `viewport`, `profile`,
-   * `recordSession`, `setup`, `extensions`, `env`, `credentials`) throw NotUpdatableError (400 `not_updatable`). A session
+   * `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env`, `credentials`) throw NotUpdatableError (400 `not_updatable`). A session
    * that is not running throws SessionNotRunningError.
    */
   update(id: string, patch: UpdateSessionParams, options?: RequestOptions): Promise<Session> {
@@ -520,7 +526,7 @@ export class Sessions {
 
   /**
    * Console, network, navigation, error, lifecycle, action, exec, files and captcha events, oldest first. Every shell
-   * command is an `exec` event and every browser action an `action` event, whoever ran it: `data.by` is `api`, `agent`
+   * command is an `exec` event and every browser action an `action` event, whoever ran it: `data.by` is `api`, `live` (a person in the live view), `agent`
    * (with `data.runId` and `data.step`), `setup` or `script`. `runId` keeps the events one agent run caused.
    */
   events(id: string, params: SessionEventsParams = {}, options?: RequestOptions): PagePromise<SessionEvent, Page<SessionEvent> & { nextAfter: number }> {
@@ -543,6 +549,25 @@ export class Sessions {
   /** One replay frame as JPEG bytes. */
   recordingFrame(id: string, index: number, options?: RequestOptions): Promise<Uint8Array> {
     return this.client.bytes("GET", `${sid(id)}/recording/frames/${index}`, undefined, options);
+  }
+  /**
+   * The session's video as MP4 bytes (a session created with `recordVideo: true`, after it stopped). Waits up to a minute
+   * while the parts are joined; throws ConflictError (409 `session_running`) while it runs and NotFoundError without a video.
+   */
+  async recordingVideo(id: string, options?: RequestOptions): Promise<Uint8Array> {
+    for (let i = 0; i < 30; i++) {
+      const r = await this.client.bytesWithStatus("GET", `${sid(id)}/recording/video`, options);
+      if (r.status !== 202) return r.data;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    throw new Error("the video is still being put together; try again in a moment");
+  }
+  /**
+   * The page's HTML after an action, as text (a session created with `recordDom: true`; `n` is `data.dom` of the action
+   * event). It is the customer's page: read it, store it, never run it.
+   */
+  async recordingDom(id: string, n: number, options?: RequestOptions): Promise<string> {
+    return new TextDecoder().decode(await this.client.bytes("GET", `${sid(id)}/recording/snapshots/${n}`, undefined, options));
   }
 }
 

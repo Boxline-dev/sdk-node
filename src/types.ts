@@ -131,6 +131,8 @@ export interface ProjectSettings {
   captchaDefaultEffective: CaptchaMode;
   /** The model used when a request names no provider or model (explicit request, then this, then the server default); null: none. */
   defaultModel: { provider: AgentProvider; model: string } | null;
+  /** Sites that may show the live view in a frame (see `setSettings`). */
+  embedOrigins: string[];
   /** The Trajectories program: whether sessions may be used for trajectory datasets, and the notice (see the Terms of Service and Privacy Policy). */
   trajectories: TrajectoriesSetting;
   updatedAt: string | null;
@@ -182,6 +184,11 @@ export interface ProjectSettingsParams {
   captchaDefault?: CaptchaMode;
   /** The model used when a request names none; `null` clears it. */
   defaultModel?: { provider: AgentProvider; model?: string } | null;
+  /**
+   * Sites that may show the live view in a frame (up to 10): `https://host[:port]`, no path, only a leading `*.` wildcard
+   * (`http://localhost[:port]` for development). Replaces the list; `[]` clears it. The live link's token stays the only way in.
+   */
+  embedOrigins?: string[];
   /** Turns the Trajectories program on or off. The choice is logged; `source` says where it was made (default "settings"). */
   trajectories?: { enabled: boolean; source?: "notice" | "settings" };
 }
@@ -351,7 +358,13 @@ export interface SessionData {
   recoveries: number;
   error: string | null;
   recordSession: boolean;
+  /** The session was created with `recordVideo: true`. */
+  recordVideo: boolean;
+  /** The session was created with `recordDom: true`. */
+  recordDom: boolean;
   hasRecording: boolean;
+  /** An MP4 video can be downloaded (`recordingVideo`): true some seconds after the session stops. */
+  hasVideo: boolean;
   setup: string[];
   setupStatus: "none" | "running" | "done" | "failed";
   setupError: string | null;
@@ -428,6 +441,10 @@ export interface SessionSpec {
   profile?: { id: string; persist?: boolean };
   /** Keep replay frames of this session (default true). */
   recordSession?: boolean;
+  /** Also record the browser window as an MP4 at 15 frames per second (default false; needs the plan's recording feature and a browser). */
+  recordVideo?: boolean;
+  /** Save the page's HTML after every action event (`data.dom`; `sessions.recordingDom`). Default false; needs the plan's recording feature and a browser. */
+  recordDom?: boolean;
   /**
    * Shell commands run when the session starts and again after a resume, e.g.
    * ["sudo apt-get install -y ffmpeg", "pip install yt-dlp"]. Needs shell: true.
@@ -474,7 +491,7 @@ export type CreateSessionParams = SessionSpec;
 /**
  * What `sessions.update` (`session.update`) changes on a running session, with the field names and shapes `sessions.create`
  * has. Fixed when the session is created, and `NotUpdatableError` (400 `not_updatable`, naming the field) here: `browser` on
- * or off, `shell`, `viewport`, `profile`, `recordSession`, `setup`, `extensions`, `env` and `credentials`.
+ * or off, `shell`, `viewport`, `profile`, `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env` and `credentials`.
  */
 export interface UpdateSessionParams {
   keepAlive?: boolean;
@@ -911,8 +928,8 @@ export interface ExecEventData {
 export interface ActionEventData {
   /** The action name (`click`, `goto`, `step`, …). */
   action: string;
-  /** `api` (the Actions API, computer and MCP browser tools included), `agent` (an agent run's browser tools) or `script` (a playground script's `step()` or `extract()`). */
-  by: "api" | "agent" | "script";
+  /** `api` (the Actions API, computer and MCP browser tools included), `live` (a person in the live view), `agent` (an agent run's browser tools) or `script` (a playground script's `step()` or `extract()`). */
+  by: "api" | "live" | "agent" | "script";
   /** `by: "agent"`: the run and its step number (the step's `n`). */
   runId?: string;
   step?: number;
@@ -922,6 +939,25 @@ export interface ActionEventData {
   frame?: number;
   /** A failure's API error code, when it has one (e.g. `provider_unavailable`, `feature_not_in_plan`). */
   code?: string;
+  /** Sessions with `recordDom`: the number of the page's HTML saved after the action (`sessions.recordingDom`). */
+  dom?: number;
+  /** The saved page was cut at 5 MB. */
+  domTruncated?: boolean;
+  /** `by: "live"`: where (the page's CSS pixels) and on what the person acted. */
+  x?: number;
+  y?: number;
+  target?: { role?: string; name?: string; selector?: string; tag: string };
+  /** `by: "live"`: the typed or pasted text, or the chosen option. Never kept for a password field (`masked: true`). */
+  value?: string;
+  masked?: boolean;
+  length?: number;
+  /** `by: "live"`, press: the key or shortcut (`Enter`, `Ctrl+A`). */
+  key?: string;
+  button?: "middle" | "right";
+  clickCount?: number;
+  /** `by: "live"`, scroll: the gesture's totals. */
+  deltaX?: number;
+  deltaY?: number;
   [key: string]: unknown;
 }
 

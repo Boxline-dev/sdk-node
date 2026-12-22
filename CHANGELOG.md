@@ -2,6 +2,15 @@
 
 All notable changes to `@boxline/sdk`. The SDK follows [semantic versioning](https://semver.org).
 
+## Next
+
+### Added
+
+- Real video: `recordVideo: true` on session create records the browser window as an MP4 (15 frames per second); `hasVideo` on the session and `sessions.recordingVideo(id)` / `session.recordingVideo()` download it after the session stops.
+- Live-view input as events: clicks, typing, key presses, scrolls, selects and pastes a person makes in the live view are `action` events with `data.by: "live"` (`x`, `y`, `target`, `frame`); text typed into password fields is never kept.
+- `recordDom: true` on session create saves the page's HTML after every action event (`data.dom`); `sessions.recordingDom(id, n)` / `session.recordingDom(n)` return it as text. `recordDom` on the session.
+- `embedOrigins` in `project.settings()` / `project.setSettings()`: the sites that may show the live view in a frame.
+
 ## 3.5.0 (2026-12-20)
 
 Plans for lifetime deals and faster crawls. Additions only; nothing breaks.
