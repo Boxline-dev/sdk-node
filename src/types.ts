@@ -277,12 +277,14 @@ export type PublicProxy<T = ProxyConfig | ProxyRule> = T extends { password?: st
  * - `mode: "realistic"` puts its clock and language on the proxy's country, so a session leaving from Berlin
  *   also says it is in Berlin. `"standard"` (the default) leaves the browser as it is (UTC, en-US).
  * - `locale` ("de-DE") and `timezone` ("Europe/Berlin") set them yourself, and win over the mode.
- * Nothing here changes what the browser reports about itself.
+ * - `platform` ("linux" | "mac" | "windows", paid plans) is opt-in: the session presents as Google Chrome on that OS
+ *   (user agent and client hints only, one identity per session; not a full fingerprint change). Omitted = Chromium on Linux.
  */
 export interface BrowserOptions {
   mode?: "standard" | "realistic";
   locale?: string;
   timezone?: string;
+  platform?: "linux" | "mac" | "windows";
 }
 
 /** What is in force (locale and timezone null = the browser's own default). */
@@ -290,6 +292,7 @@ export interface BrowserSettings {
   mode: "standard" | "realistic";
   locale: string | null;
   timezone: string | null;
+  platform: "linux" | "mac" | "windows" | null;
 }
 
 // ---------------------------------------------------------------- sessions
@@ -515,7 +518,7 @@ export interface UpdateSessionParams {
   /** A new proxy applies at once (open connections are closed); null removes it. */
   proxy?: ProxyOption | null;
   captcha?: CaptchaMode;
-  /** The browser's settings (mode, locale, timezone), never on or off. */
+  /** The browser's settings (mode, locale, timezone, platform), never on or off. */
   browser?: BrowserOptions;
   /** Applies at once; turning it on also closes open connections to listed sites. */
   blockAds?: boolean;
