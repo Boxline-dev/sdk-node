@@ -334,6 +334,8 @@ export interface SessionData {
   connectUrl: string | null;
   /** The live view page (null without a browser, or unless the session is running). Treat it like a password. */
   liveUrl: string | null;
+  /** A view-only link to the same live view: everything the viewer sends is dropped (null without a browser, or unless the session is running). Treat it like a password. */
+  liveViewUrl: string | null;
   /** The terminal WebSocket (null without a shell, or unless the session is running). Treat it like a password. */
   terminalUrl: string | null;
   /** The session's proxy or proxy rules (never passwords), or null. */
@@ -342,6 +344,8 @@ export interface SessionData {
   browserSettings: BrowserSettings;
   /** The page size (fixed at start, kept across resumes and recovery); null without a browser. */
   viewport: Viewport | null;
+  /** `false` when the browser's tabs and address bar are hidden (`browserUi: false` at create), and without a browser. */
+  browserUi: boolean;
   /** Whether this session may be used for trajectory datasets (fixed when it started). */
   trajectoriesEligible: boolean;
   captcha: CaptchaMode;
@@ -436,6 +440,11 @@ export interface SessionSpec {
   /** Keep a browser-only session after its last client disconnects. */
   keepAlive?: boolean;
   viewport?: Viewport;
+  /**
+   * `false` hides the browser's own tabs and address bar (kiosk): the live view, the video and the recording's frames show the
+   * page only. Default `true`: Chrome's real window. Fixed when the session is created.
+   */
+  browserUi?: boolean;
   userMetadata?: Record<string, unknown>;
   /** Start from a profile; `persist: true` saves the browser's logins back into it at the end. */
   profile?: { id: string; persist?: boolean };
@@ -491,7 +500,7 @@ export type CreateSessionParams = SessionSpec;
 /**
  * What `sessions.update` (`session.update`) changes on a running session, with the field names and shapes `sessions.create`
  * has. Fixed when the session is created, and `NotUpdatableError` (400 `not_updatable`, naming the field) here: `browser` on
- * or off, `shell`, `viewport`, `profile`, `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env` and `credentials`.
+ * or off, `shell`, `viewport`, `browserUi`, `profile`, `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env` and `credentials`.
  */
 export interface UpdateSessionParams {
   keepAlive?: boolean;
@@ -514,7 +523,7 @@ export interface UpdateSessionParams {
   cookieBanners?: CookieBanners;
   /** A new IP now for the session's proxy (a sticky one keeps its IP until then); 400 without a proxy. */
   rotateProxy?: boolean;
-  /** New signed `connectUrl`, `liveUrl` and `terminalUrl`: every earlier one stops working. The answer carries the new ones. */
+  /** New signed `connectUrl`, `liveUrl`, `liveViewUrl` and `terminalUrl`: every earlier one stops working. The answer carries the new ones. */
   rotateUrls?: boolean;
 }
 
@@ -943,6 +952,9 @@ export interface ActionEventData {
   dom?: number;
   /** The saved page was cut at 5 MB. */
   domTruncated?: boolean;
+  /** `by: "live"`, action `upload`: a file the person chose for the page from their own computer (its name and size only). */
+  fileName?: string;
+  size?: number;
   /** `by: "live"`: where (the page's CSS pixels) and on what the person acted. */
   x?: number;
   y?: number;
@@ -983,6 +995,12 @@ interface SessionEventBase {
   resourceType?: string;
   durationMs?: number;
   tabId?: string;
+  /**
+   * Where the event is in the session's video (`sessions.recordingVideo`), in ms from its start: null when the session has
+   * no video, filming was paused or not started then, or its minute is not stored yet. Set on listed events; events pushed
+   * on the live stream do not carry it.
+   */
+  videoMs?: number | null;
 }
 
 /**
@@ -1902,6 +1920,8 @@ export type WebhookEventType =
   | "session.expiring"
   | "session.stopped"
   | "session.deleted"
+  | "recording.ready"
+  | "recording.failed"
   | "agent_run.started"
   | "agent_run.waiting"
   | "agent_run.resumed"
@@ -2066,6 +2086,25 @@ export interface WebhookSessionExpiringData {
   sessionId: string;
   expiresAt: string;
   secondsLeft: number;
+  userMetadata: Record<string, unknown> | null;
+  userMetadataTruncated?: true;
+}
+
+/** recording.ready: the session's video is stored. `durationMs` is its length; events' `videoMs` count from its start. */
+export interface WebhookRecordingReadyData {
+  sessionId: string;
+  durationMs: number;
+  bytes: number;
+  parts: number;
+  userMetadata: Record<string, unknown> | null;
+  userMetadataTruncated?: true;
+}
+
+/** recording.failed: a session with `recordVideo` ended without a video. */
+export interface WebhookRecordingFailedData {
+  sessionId: string;
+  reason: "no_footage" | "no_room" | "join_failed";
+  message: string;
   userMetadata: Record<string, unknown> | null;
   userMetadataTruncated?: true;
 }
@@ -2290,6 +2329,8 @@ export interface WebhookEventDataMap {
   "session.expiring": WebhookSessionExpiringData;
   "session.stopped": WebhookSessionData;
   "session.deleted": WebhookSessionData;
+  "recording.ready": WebhookRecordingReadyData;
+  "recording.failed": WebhookRecordingFailedData;
   "agent_run.started": WebhookAgentRunStartedData;
   "agent_run.waiting": WebhookAgentRunWaitingData;
   "agent_run.resumed": WebhookAgentRunResumedData;
@@ -2540,5 +2581,7 @@ export interface ExtensionInfo {
   files: number;
   /** Of the zip. */
   sha256: string;
+  /** The Chrome Web Store id it was added from; null for an upload. */
+  webStoreId: string | null;
   createdAt: string;
 }

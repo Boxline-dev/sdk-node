@@ -420,7 +420,7 @@ export class Sessions {
    * The one call that changes a running session, with the field names and shapes `create` has: `keepAlive`, `timeout` (its
    * length in seconds from its last start), `idleTimeout`, `userMetadata`, `proxy`, `captcha`, `browser` settings,
    * `blockAds` and `cookieBanners`, plus `rotateProxy: true` (a new proxy IP now) and `rotateUrls: true` (new signed URLs;
-   * every earlier one stops working). The fields fixed at create (`browser` or `shell` on or off, `viewport`, `profile`,
+   * every earlier one stops working). The fields fixed at create (`browser` or `shell` on or off, `viewport`, `browserUi`, `profile`,
    * `recordSession`, `recordVideo`, `recordDom`, `setup`, `extensions`, `env`, `credentials`) throw NotUpdatableError (400 `not_updatable`). A session
    * that is not running throws SessionNotRunningError.
    */
@@ -561,6 +561,14 @@ export class Sessions {
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }
     throw new Error("the video is still being put together; try again in a moment");
+  }
+  /**
+   * The video while the session runs, as an HLS playlist (text, `.m3u8`): the stored one-minute parts, about a minute behind;
+   * `#EXT-X-ENDLIST` once the session stopped. The segment links in it are signed and last an hour: fetch the playlist again
+   * to refresh them. Throws NotFoundError when the session has no video or no part is stored yet.
+   */
+  async recordingPlaylist(id: string, options?: RequestOptions): Promise<string> {
+    return new TextDecoder().decode(await this.client.bytes("GET", `${sid(id)}/recording/video.m3u8`, undefined, options));
   }
   /**
    * The page's HTML after an action, as text (a session created with `recordDom: true`; `n` is `data.dom` of the action
@@ -967,8 +975,13 @@ export class Extensions {
    * Uploads an unpacked extension as a zip, at most 10 MB: its bytes, a Blob, or a file path (Node). It is checked
    * before it is stored (InvalidExtensionError says why; PayloadTooLargeError over 10 MB; LimitReachedError beyond 100
    * extensions). An Idempotency-Key is sent, so a retry never stores it twice.
+   *
+   * `upload({ webStoreId })` adds an extension from the Chrome Web Store by its id (the 32 letters at the end of its store
+   * address) instead: the API fetches it and checks it exactly like an upload (NotFoundError when the store has no such
+   * extension).
    */
-  async upload(zip: Uint8Array | ArrayBuffer | Blob | string, options?: RequestOptions): Promise<ExtensionInfo> {
+  async upload(zip: Uint8Array | ArrayBuffer | Blob | string | { webStoreId: string }, options?: RequestOptions): Promise<ExtensionInfo> {
+    if (typeof zip === "object" && "webStoreId" in zip) return this.client.request<ExtensionInfo>("POST", "/v1/extensions", { webStoreId: zip.webStoreId }, options);
     const body = typeof zip === "string" ? await readFileBytes(zip) : zip instanceof ArrayBuffer ? new Uint8Array(zip) : zip;
     return this.client.request<ExtensionInfo>("POST", "/v1/extensions", undefined, {
       ...options,

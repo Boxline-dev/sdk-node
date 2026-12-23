@@ -89,6 +89,10 @@ export class Session {
   get liveUrl() {
     return this.data.liveUrl;
   }
+  /** A view-only link to the live view (the viewer cannot click or type); null without a browser. Treat it like a password. */
+  get liveViewUrl() {
+    return this.data.liveViewUrl;
+  }
   /** The terminal WebSocket; null without a shell. Treat it like a password. */
   get terminalUrl() {
     return this.data.terminalUrl;
@@ -206,6 +210,10 @@ export class Session {
   /** The page's HTML after an action (created with `recordDom: true`; `n` is `data.dom` of the action event). */
   recordingDom(n: number, options?: RequestOptions): Promise<string> {
     return this.client.sessions.recordingDom(this.id, n, options);
+  }
+  /** The video while the session runs, as an HLS playlist (created with `recordVideo: true`). */
+  recordingPlaylist(options?: RequestOptions): Promise<string> {
+    return this.client.sessions.recordingPlaylist(this.id, options);
   }
   /** The session's MP4 video (created with `recordVideo: true`; after it stopped). */
   recordingVideo(options?: RequestOptions): Promise<Uint8Array> {

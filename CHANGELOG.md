@@ -2,6 +2,20 @@
 
 All notable changes to `@boxline/sdk`. The SDK follows [semantic versioning](https://semver.org).
 
+## Unreleased (next: 3.7.0)
+
+The live view shows Chrome's real window. Additions only; nothing breaks.
+
+- `browserUi: false` on session create hides the browser's own tabs and address bar (kiosk): the live view, the video and the recording's frames show the page only. Default `true`. `browserUi` on the session.
+- `liveViewUrl` on the session (`session.liveViewUrl`): a view-only link to the live view; everything the viewer sends is dropped by the server. Rotated with `rotateUrls`.
+- Live-view events for the browser's own window (tab strip, address bar, menus) have `data.area: "browser"` and no text.
+- `videoMs` on every listed session event: where the event is in the session's video (milliseconds from its start), or `null` when there is no video there (off, paused for a secret run, not started or not stored yet). Events on the live stream carry none.
+- Webhooks `recording.ready` (the video is joined: `sessionId`, `durationMs`, `bytes`, `parts`) and `recording.failed` (`no_footage`, `no_room`, `join_failed`), with types `WebhookRecordingReadyData` and `WebhookRecordingFailedData`.
+- `extensions.upload({ webStoreId })` adds an extension from the Chrome Web Store by its id (checked like an upload); `webStoreId` on the extension.
+- Uploads from the viewer's computer in the live view are `action` events with `data.by: "live"`, `data.action: "upload"` (`fileName`, `size`).
+- `sessions.recordingPlaylist(id)` / `session.recordingPlaylist()`: the video while the session runs, as an HLS playlist (about a minute behind, `#EXT-X-ENDLIST` after the stop) that any HLS player or `ffprobe` can open.
+- Action events of the Actions API get their page snapshot (`data.dom`, `recordDom`) whichever API server handled the call.
+
 ## 3.6.0 (2026-12-22)
 
 Session video, live-view input as events, page snapshots and an embeddable live view. Additions only; nothing breaks.
