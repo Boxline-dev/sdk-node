@@ -370,6 +370,8 @@ export interface SessionData {
   recordVideo: boolean;
   /** The session was created with `recordDom: true`. */
   recordDom: boolean;
+  /** What a person types in the live view's address bar is kept (`recordAddressBar`, default true). */
+  recordAddressBar: boolean;
   hasRecording: boolean;
   /** An MP4 video can be downloaded (`recordingVideo`): true some seconds after the session stops. */
   hasVideo: boolean;
@@ -458,6 +460,11 @@ export interface SessionSpec {
   recordVideo?: boolean;
   /** Save the page's HTML after every action event (`data.dom`; `sessions.recordingDom`). Default false; needs the plan's recording feature and a browser. */
   recordDom?: boolean;
+  /**
+   * Keep what a person types or pastes in the live view's address bar (`data.value` of the action event, without a
+   * URL's `user:password@`). Default true; false keeps its length only.
+   */
+  recordAddressBar?: boolean;
   /**
    * Shell commands run when the session starts and again after a resume, e.g.
    * ["sudo apt-get install -y ffmpeg", "pip install yt-dlp"]. Needs shell: true.
@@ -950,7 +957,7 @@ export interface ExecEventData {
 
 /** `data` of an `action` event: every browser action, whoever ran it. `text` is its result line; a failure has `level: "error"`. */
 export interface ActionEventData {
-  /** The action name (`click`, `goto`, `step`, …). */
+  /** The action name (`click`, `goto`, `step`, …; `by: "live"` also `hover`: the pointer resting 300 ms on an element). */
   action: string;
   /** `api` (the Actions API, computer and MCP browser tools included), `live` (a person in the live view), `agent` (an agent run's browser tools) or `script` (a playground script's `step()` or `extract()`). */
   by: "api" | "live" | "agent" | "script";
@@ -978,6 +985,17 @@ export interface ActionEventData {
   value?: string;
   masked?: boolean;
   length?: number;
+  /** `by: "live"`: the input was for Chrome's own window (tabs, address bar, menus, a dialog), not the page. */
+  area?: "browser";
+  /**
+   * `by: "live"`, `area: "browser"`: which of Chrome's controls. A click is updated within about a second when what it did
+   * names it (a tab switched, opened or closed; back or forward).
+   */
+  control?: "tab" | "newTab" | "closeTab" | "tabStrip" | "back" | "forward" | "reload" | "addressBar" | "menu" | "toolbar" | "dialog";
+  /** `control` tab, newTab or closeTab: the tab brought to the front, opened or closed. */
+  toTabId?: string;
+  /** `by: "live"`, click and scroll on the real window: the screen's pixels (tab strip and address bar included), as in the video. */
+  screen?: { x: number; y: number };
   /** `by: "live"`, press: the key or shortcut (`Enter`, `Ctrl+A`). */
   key?: string;
   button?: "middle" | "right";
