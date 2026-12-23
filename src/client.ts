@@ -4,6 +4,7 @@ import { Page, PagePromise } from "./pagination.js";
 import { Session } from "./session.js";
 import { ndjson, sse } from "./streaming.js";
 import type {
+  MousePathPage,
   ActionItem,
   ActionResult,
   AgentMessageSent,
@@ -569,6 +570,13 @@ export class Sessions {
    */
   async recordingPlaylist(id: string, options?: RequestOptions): Promise<string> {
     return new TextDecoder().decode(await this.client.bytes("GET", `${sid(id)}/recording/video.m3u8`, undefined, options));
+  }
+  /**
+   * The live view's pointer path (a session created with `recordMousePath: true`): a page of samples in order, each with
+   * the screen's `x`, `y`, `buttons` (1 left, 2 middle, 4 right) and `videoMs`. Pass `next` as `after` for the next page.
+   */
+  recordingMouse(id: string, params: { after?: number; limit?: number } = {}, options?: RequestOptions): Promise<MousePathPage> {
+    return this.client.request<MousePathPage>("GET", `${sid(id)}/recording/mouse${queryString({ after: params.after, limit: params.limit })}`, undefined, options);
   }
   /**
    * The page's HTML after an action, as text (a session created with `recordDom: true`; `n` is `data.dom` of the action

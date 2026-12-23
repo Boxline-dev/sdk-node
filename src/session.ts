@@ -3,6 +3,7 @@ import type { RequestOptions } from "./core.js";
 import { CaptchaTimeoutError, CredentialLoginFailedError, makeError } from "./errors.js";
 import type { PagePromise, Page } from "./pagination.js";
 import type {
+  MousePathPage,
   Action,
   ActionItem,
   ActionResult,
@@ -207,6 +208,10 @@ export class Session {
   /** One replay frame as JPEG bytes. */
   recordingFrame(index: number, options?: RequestOptions): Promise<Uint8Array> {
     return this.client.sessions.recordingFrame(this.id, index, options);
+  }
+  /** The live view's pointer path (created with `recordMousePath: true`); pass `next` as `after` for the next page. */
+  recordingMouse(params: { after?: number; limit?: number } = {}, options?: RequestOptions): Promise<MousePathPage> {
+    return this.client.sessions.recordingMouse(this.id, params, options);
   }
   /** The page's HTML after an action (created with `recordDom: true`; `n` is `data.dom` of the action event). */
   recordingDom(n: number, options?: RequestOptions): Promise<string> {

@@ -372,6 +372,10 @@ export interface SessionData {
   recordDom: boolean;
   /** What a person types in the live view's address bar is kept (`recordAddressBar`, default true). */
   recordAddressBar: boolean;
+  /** The MP4 marks where each live click landed (`videoClickMarks`). */
+  videoClickMarks: boolean;
+  /** The live view's pointer path is sampled (`recordMousePath`; `sessions.recordingMouse`). */
+  recordMousePath: boolean;
   hasRecording: boolean;
   /** An MP4 video can be downloaded (`recordingVideo`): true some seconds after the session stops. */
   hasVideo: boolean;
@@ -465,6 +469,10 @@ export interface SessionSpec {
    * URL's `user:password@`). Default true; false keeps its length only.
    */
   recordAddressBar?: boolean;
+  /** Draw a red ring for 0.4 s in the MP4 where each live click landed (needs `recordVideo: true`; frames stay clean). Default false. */
+  videoClickMarks?: boolean;
+  /** Sample the live view's pointer, at most 20 a second, in screen pixels (`sessions.recordingMouse`). Default false; needs recordings. */
+  recordMousePath?: boolean;
   /**
    * Shell commands run when the session starts and again after a resume, e.g.
    * ["sudo apt-get install -y ffmpeg", "pip install yt-dlp"]. Needs shell: true.
@@ -2617,4 +2625,23 @@ export interface ExtensionInfo {
   /** The Chrome Web Store id it was added from; null for an upload. */
   webStoreId: string | null;
   createdAt: string;
+}
+
+/** One sample of the live view's pointer path (`recordMousePath`). */
+export interface MouseSample {
+  n: number;
+  at: string;
+  /** The screen's pixels, the same as `data.screen` and the video. */
+  x: number;
+  y: number;
+  /** Bit mask: 1 left, 2 middle, 4 right. */
+  buttons: number;
+  /** The sample's place in the session's video (null without one there). */
+  videoMs: number | null;
+}
+
+/** A page of the mouse path: pass `next` as `after` for the next one (null at the end). */
+export interface MousePathPage {
+  data: MouseSample[];
+  next: number | null;
 }

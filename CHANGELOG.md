@@ -2,6 +2,13 @@
 
 All notable changes to `@boxline/sdk`. The SDK follows [semantic versioning](https://semver.org).
 
+## 3.11.0 (2026-12-23)
+
+Click marks and the mouse path. `videoClickMarks` on create (needs video recording) draws a red ring for 0.4 s in the MP4 where each
+live click landed; frames stay clean. `recordMousePath` on create samples the live view's pointer, at most 20 a second, in screen
+pixels; read it with `recordingMouse(id, {after, limit})` (`data`: `n`, `at`, `x`, `y`, `buttons`, `videoMs`; `next`). Sessions carry both. Additions
+only; nothing breaks.
+
 ## 3.10.0 (2026-12-23)
 
 Live-view input on Chrome's own window says which control was used: action events have `control` (`tab`, `newTab`,
