@@ -609,8 +609,8 @@ export type Action =
   | { action: "elements" }
   | { action: "tabs" }
   | { action: "newTab"; url?: string }
-  | { action: "switchTab"; index: number }
-  | { action: "closeTab"; index?: number }
+  | { action: "switchTab"; index?: number; id?: string }
+  | { action: "closeTab"; index?: number; id?: string }
   | { action: "back" }
   | { action: "forward" }
   | { action: "reload" }
@@ -783,9 +783,20 @@ export interface PageElements {
   elements: string;
   count: number;
 }
+/**
+ * The browser's tabs in the order they were opened (the same on every call). `current` is the index of the tab in front,
+ * where actions work and what the live view shows; it follows the browser, also when a person switches tabs in the live
+ * view. `id` is the tab's own (the `tabId` of its events) and stays while it is open; an index moves when a tab before it
+ * closes, so prefer ids.
+ */
 export interface TabList {
   current: number;
-  tabs: { index: number; url: string; title: string }[];
+  tabs: { index: number; id: string; url: string; title: string }[];
+}
+/** A tab named by `newTab` and `switchTab`. */
+export interface TabRef {
+  index: number;
+  id: string;
 }
 
 export interface ModelUsage {

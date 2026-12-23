@@ -2,6 +2,13 @@
 
 All notable changes to `@boxline/sdk`. The SDK follows [semantic versioning](https://semver.org).
 
+## Unreleased
+
+Tabs by id. `tabs()` gives each tab an `id` (the `tabId` of its events; it stays while the tab is open) and lists tabs in
+the order they were opened, the same on every call; `current` is the tab in front of the browser, which the live view
+shows. `switchTab(idOrIndex)` and `closeTab(idOrIndex?)` take an id or an index; `newTab()` and `switchTab()` answer
+`{index, id}` (new type `TabRef`). Additions only; nothing breaks.
+
 ## 3.8.0 (2026-12-23)
 
 Stealth mode. `browser.platform` (`"linux" | "mac" | "windows"`) has a session present as an ordinary desktop Google

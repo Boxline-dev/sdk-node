@@ -33,6 +33,7 @@ import type {
   StepOptions,
   StepResult,
   TabList,
+  TabRef,
   UpdateSessionParams,
   VisitedPage,
   WaitUntil,
@@ -338,14 +339,17 @@ export class Session {
   tabs(options?: RequestOptions) {
     return this.one<TabList>({ action: "tabs" }, options);
   }
+  /** Opens a tab (in front, so later actions work in it); its `id` stays while it is open. */
   newTab(url?: string, options?: RequestOptions) {
-    return this.one<{ index: number }>({ action: "newTab", url }, options);
+    return this.one<TabRef>({ action: "newTab", url }, options);
   }
-  switchTab(index: number, options?: RequestOptions) {
-    return this.one<null>({ action: "switchTab", index }, options);
+  /** Brings a tab to the front: its `id` from `tabs()` (stays while it is open), or its index in `tabs()`' order. */
+  switchTab(tab: number | string, options?: RequestOptions) {
+    return this.one<TabRef>({ action: "switchTab", ...(typeof tab === "string" ? { id: tab } : { index: tab }) }, options);
   }
-  closeTab(index?: number, options?: RequestOptions) {
-    return this.one<null>({ action: "closeTab", index }, options);
+  /** Closes a tab (its `id` or index), or the current one. */
+  closeTab(tab?: number | string, options?: RequestOptions) {
+    return this.one<null>({ action: "closeTab", ...(typeof tab === "string" ? { id: tab } : tab === undefined ? {} : { index: tab }) }, options);
   }
   back(options?: RequestOptions) {
     return this.one<{ url: string }>({ action: "back" }, options);
