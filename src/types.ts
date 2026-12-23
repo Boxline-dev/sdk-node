@@ -274,11 +274,12 @@ export type PublicProxy<T = ProxyConfig | ProxyRule> = T extends { password?: st
 
 /**
  * How the session's browser runs.
- * - `mode: "realistic"` puts its clock and language on the proxy's country, so a session leaving from Berlin
- *   also says it is in Berlin. `"standard"` (the default) leaves the browser as it is (UTC, en-US).
+ * - `mode: "realistic"` is the full real-desktop-user identity: it puts the clock and language on the proxy's country
+ *   (a session leaving Berlin says it is in Berlin) and presents as Chrome on Windows by default. `"standard"` (the
+ *   default) leaves the browser as it is (Chromium on Linux, UTC, en-US). Paid plans.
  * - `locale` ("de-DE") and `timezone` ("Europe/Berlin") set them yourself, and win over the mode.
- * - `platform` ("linux" | "mac" | "windows", paid plans) is opt-in: the session presents as Google Chrome on that OS
- *   (user agent and client hints only, one identity per session; not a full fingerprint change). Omitted = Chromium on Linux.
+ * - `platform` ("linux" | "mac" | "windows", paid plans): present as Google Chrome on that OS (user agent and client
+ *   hints only, one identity per session; not a full fingerprint change). Wins over the realistic-mode default.
  */
 export interface BrowserOptions {
   mode?: "standard" | "realistic";
